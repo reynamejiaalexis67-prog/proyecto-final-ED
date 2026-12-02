@@ -11,6 +11,19 @@ package itson;
 public class Principal extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Principal.class.getName());
+    private static final java.awt.Color COLOR_ASIENTO_DISPONIBLE = new java.awt.Color(204, 255, 204);
+    private static final java.awt.Color COLOR_ASIENTO_SELECCIONADO = new java.awt.Color(255, 255, 0);
+    private static final java.awt.Color COLOR_ASIENTO_OCUPADO = new java.awt.Color(255, 51, 51);
+    private static final double PRECIO_ASIENTO = 100.0;
+    private static final String[][] HORARIOS = {
+        {"15:00", "17:00", "19:00"},
+        {"15:00", "17:00", "19:00", "19:45", "20:00", "20:30", "21:00", "21:30", "22:00"},
+        {"15:00", "17:00", "19:00"}
+    };
+    private boolean[][][] asientosOcupados;
+    private int peliculaActual;
+    private int horarioActual;
+    private final java.util.Deque<String> pilaCompras = new java.util.ArrayDeque<>();
 
     /**
      * Creates new form Principal
@@ -27,33 +40,180 @@ public class Principal extends javax.swing.JFrame {
     jPanel2.add(panelHorarios6, "panelHorarios6");
     jPanel2.add(panelSala3, "panelSala3");
     this.setLocationRelativeTo(null);
-    validarAsientosOcupados(panelAsientos1);
-    validarAsientosOcupados(panelAsientos2);
-    validarAsientosOcupados(panelAsientos3);
+    inicializarDisponibilidad();
+    configurarAsientos(0, panelAsientos1, txtAsientos1, lblTotal1);
+    configurarAsientos(1, panelAsientos2, txtAsientos2, lblTotal2);
+    configurarAsientos(2, panelAsientos3, txtAsientos3, lblTotal3);
 
     }
+
+    private void inicializarDisponibilidad() {
+        asientosOcupados = new boolean[3][][];
+        for (int pelicula = 0; pelicula < 3; pelicula++) {
+            java.awt.Component[] asientos = panelAsientosDe(pelicula).getComponents();
+            boolean[] estadoInicial = new boolean[asientos.length];
+            for (int asiento = 0; asiento < asientos.length; asiento++) {
+                estadoInicial[asiento] = COLOR_ASIENTO_OCUPADO.equals(asientos[asiento].getBackground());
+            }
+            asientosOcupados[pelicula] = new boolean[HORARIOS[pelicula].length][];
+            for (int horario = 0; horario < HORARIOS[pelicula].length; horario++) {
+                asientosOcupados[pelicula][horario] = java.util.Arrays.copyOf(estadoInicial, estadoInicial.length);
+            }
+        }
+    }
+
+    private javax.swing.JPanel panelAsientosDe(int pelicula) {
+        if (pelicula == 0) {
+            return panelAsientos1;
+        }
+        if (pelicula == 1) {
+            return panelAsientos2;
+        }
+        return panelAsientos3;
+    }
+
+    private void mostrarSala(int pelicula, int horario, String nombrePanel) {
+        peliculaActual = pelicula;
+        horarioActual = horario;
+        java.awt.Component[] asientos = panelAsientosDe(pelicula).getComponents();
+        for (int asiento = 0; asiento < asientos.length; asiento++) {
+            asientos[asiento].setBackground(asientosOcupados[pelicula][horario][asiento]
+                    ? COLOR_ASIENTO_OCUPADO : COLOR_ASIENTO_DISPONIBLE);
+            if (asientos[asiento] instanceof javax.swing.JToggleButton) {
+                ((javax.swing.JToggleButton) asientos[asiento]).setSelected(false);
+            }
+        }
+        actualizarResumen(pelicula);
+        cambiarPantalla(nombrePanel);
+    }
+
+    private void confirmarCompra() {
+        java.awt.Component[] asientos = panelAsientosDe(peliculaActual).getComponents();
+        java.util.List<String> seleccionados = obtenerAsientosSeleccionados(peliculaActual);
+        if (seleccionados.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Selecciona al menos un asiento antes de confirmar la compra.",
+                    "Sin asientos seleccionados", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        double total = seleccionados.size() * PRECIO_ASIENTO;
+        String ticket = "Película: " + tituloPelicula(peliculaActual)
+                + "\nHorario: " + HORARIOS[peliculaActual][horarioActual]
+                + "\nAsientos: " + String.join(", ", seleccionados)
+                + "\nTotal: " + String.format(java.util.Locale.US, "$%.2f", total);
+        pilaCompras.push(ticket);
+
+        for (int asiento = 0; asiento < asientos.length; asiento++) {
+            if (asientos[asiento] instanceof javax.swing.JToggleButton) {
+                javax.swing.JToggleButton boton = (javax.swing.JToggleButton) asientos[asiento];
+                if (boton.isSelected()) {
+                    asientosOcupados[peliculaActual][horarioActual][asiento] = true;
+                }
+            }
+        }
+        limpiarSeleccion(peliculaActual);
+        javax.swing.JOptionPane.showMessageDialog(this, "¡Compra realizada con éxito!\n\n" + ticket);
+        cambiarPantalla("panelInicio");
+    }
+
+    private String tituloPelicula(int pelicula) {
+        if (pelicula == 0) {
+            return jLabel5.getText();
+        }
+        if (pelicula == 1) {
+            return jLabel6.getText();
+        }
+        return jLabel7.getText();
+    }
+
+    private void configurarAsientos(int pelicula, javax.swing.JPanel panelAsientos,
+            javax.swing.JTextArea txtAsientos, javax.swing.JLabel lblTotal) {
+        java.awt.Component[] asientos = panelAsientos.getComponents();
+        for (int indice = 0; indice < asientos.length; indice++) {
+            if (asientos[indice] instanceof javax.swing.JToggleButton) {
+                javax.swing.JToggleButton boton = (javax.swing.JToggleButton) asientos[indice];
+                boton.setActionCommand("♿".equals(boton.getText()) ? "A4" : boton.getText());
+                final int numeroAsiento = indice;
+                boton.addActionListener(e -> {
+                    if (asientosOcupados[pelicula][horarioActual][numeroAsiento]) {
+                        boton.setSelected(false);
+                        boton.setBackground(COLOR_ASIENTO_OCUPADO);
+                        javax.swing.JOptionPane.showMessageDialog(this, "Este asiento ya está ocupado.",
+                                "Asiento no disponible", javax.swing.JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    boton.setBackground(boton.isSelected()
+                            ? COLOR_ASIENTO_SELECCIONADO : COLOR_ASIENTO_DISPONIBLE);
+                    actualizarResumen(pelicula, txtAsientos, lblTotal);
+                });
+            }
+        }
+    }
+
+    private java.util.List<String> obtenerAsientosSeleccionados(int pelicula) {
+        java.util.List<String> seleccionados = new java.util.ArrayList<>();
+        for (java.awt.Component componente : panelAsientosDe(pelicula).getComponents()) {
+            if (componente instanceof javax.swing.JToggleButton) {
+                javax.swing.JToggleButton boton = (javax.swing.JToggleButton) componente;
+                if (boton.isSelected()) {
+                    seleccionados.add(boton.getActionCommand());
+                }
+            }
+        }
+        return seleccionados;
+    }
+
+    private void actualizarResumen(int pelicula) {
+        actualizarResumen(pelicula, txtAsientosDe(pelicula), lblTotalDe(pelicula));
+    }
+
+    private void actualizarResumen(int pelicula, javax.swing.JTextArea txtAsientos, javax.swing.JLabel lblTotal) {
+        java.util.List<String> seleccionados = obtenerAsientosSeleccionados(pelicula);
+        txtAsientos.setText(String.join(", ", seleccionados));
+        double total = seleccionados.size() * PRECIO_ASIENTO;
+        lblTotal.setText(String.format(java.util.Locale.US, "Total: $%.2f", total));
+    }
+
+    private javax.swing.JTextArea txtAsientosDe(int pelicula) {
+        if (pelicula == 0) {
+            return txtAsientos1;
+        }
+        if (pelicula == 1) {
+            return txtAsientos2;
+        }
+        return txtAsientos3;
+    }
+
+    private javax.swing.JLabel lblTotalDe(int pelicula) {
+        if (pelicula == 0) {
+            return lblTotal1;
+        }
+        if (pelicula == 1) {
+            return lblTotal2;
+        }
+        return lblTotal3;
+    }
+
+    private void limpiarSeleccion(int pelicula) {
+        java.awt.Component[] asientos = panelAsientosDe(pelicula).getComponents();
+        for (int asiento = 0; asiento < asientos.length; asiento++) {
+            if (asientos[asiento] instanceof javax.swing.JToggleButton) {
+                javax.swing.JToggleButton boton = (javax.swing.JToggleButton) asientos[asiento];
+                boton.setSelected(false);
+                boton.setBackground(asientosOcupados[pelicula][horarioActual][asiento]
+                        ? COLOR_ASIENTO_OCUPADO : COLOR_ASIENTO_DISPONIBLE);
+            }
+        }
+        txtAsientosDe(pelicula).setText("");
+        lblTotalDe(pelicula).setText("Total: $0.00");
+    }
+
     private void cambiarPantalla(String nombrePanel) {
     java.awt.CardLayout card = (java.awt.CardLayout) jPanel2.getLayout();
     card.show(jPanel2, nombrePanel);
     
 }
     
-    private void validarAsientosOcupados(javax.swing.JPanel panelAsientos) {
-    java.awt.Color colorRojo = new java.awt.Color(255, 51, 51);
-    
-    for (java.awt.Component comp : panelAsientos.getComponents()) {
-        if (comp instanceof javax.swing.JToggleButton) {
-            javax.swing.JToggleButton boton = (javax.swing.JToggleButton) comp;
-            
-            boton.addActionListener(e -> {
-                if (boton.getBackground().equals(colorRojo)) {
-                    boton.setSelected(false); // Evita que se quede presionado
-                    javax.swing.JOptionPane.showMessageDialog(this, "Este asiento ya está ocupado.", "Asiento no disponible", javax.swing.JOptionPane.WARNING_MESSAGE);
-                }
-            });
-        }
-    }
-}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -615,7 +775,7 @@ public class Principal extends javax.swing.JFrame {
                 .addGroup(panelSala1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelSala1Layout.createSequentialGroup()
-                        .addComponent(lblTotal1, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblTotal1, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(jButton5))))
         );
@@ -796,7 +956,7 @@ public class Principal extends javax.swing.JFrame {
                         .addGroup(panelSala2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(panelSala2Layout.createSequentialGroup()
-                                .addComponent(lblTotal2, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(lblTotal2, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(jButton12))))
                     .addGroup(panelSala2Layout.createSequentialGroup()
@@ -871,7 +1031,7 @@ public class Principal extends javax.swing.JFrame {
 
         jLabel26.setText("Selecciona el Horario");
 
-        jButton14.setText("13:00");
+        jButton14.setText("15:00");
         jButton14.addActionListener(this::jButton14ActionPerformed);
 
         jButton15.setText("17:00");
@@ -889,8 +1049,14 @@ public class Principal extends javax.swing.JFrame {
         jButton10.setText("22:00");
 
         jButton17.setText("21:30");
+        jButton17.addActionListener(this::jButton17ActionPerformed);
 
         jButton18.setText("21:00");
+        jButton18.addActionListener(this::jButton18ActionPerformed);
+        jButton7.addActionListener(this::jButton7ActionPerformed);
+        jButton8.addActionListener(this::jButton8ActionPerformed);
+        jButton9.addActionListener(this::jButton9ActionPerformed);
+        jButton10.addActionListener(this::jButton10ActionPerformed);
 
         javax.swing.GroupLayout panelHorarios3Layout = new javax.swing.GroupLayout(panelHorarios3);
         panelHorarios3.setLayout(panelHorarios3Layout);
@@ -1131,7 +1297,7 @@ public class Principal extends javax.swing.JFrame {
                 .addGroup(panelSala3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelSala3Layout.createSequentialGroup()
-                        .addComponent(lblTotal3, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblTotal3, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(jButton26))))
         );
@@ -1185,10 +1351,10 @@ public class Principal extends javax.swing.JFrame {
 
         jLabel40.setText("Selecciona el Horario");
 
-        jButton28.setText("19:00");
+        jButton28.setText("15:00");
         jButton28.addActionListener(this::jButton28ActionPerformed);
 
-        jButton29.setText("20:00");
+        jButton29.setText("17:00");
         jButton29.addActionListener(this::jButton29ActionPerformed);
 
         jButton30.setText("19:00");
@@ -1271,6 +1437,7 @@ public class Principal extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+      limpiarSeleccion(0);
       cambiarPantalla("panelHorarios1");
     }//GEN-LAST:event_jButton4ActionPerformed
 
@@ -1279,29 +1446,28 @@ public class Principal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnPelicula1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        cambiarPantalla("panelSala1");
+        mostrarSala(0, 0, "panelSala1");
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-       cambiarPantalla("panelSala1");
+       mostrarSala(0, 1, "panelSala1");
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-       cambiarPantalla("panelSala1");
+       mostrarSala(0, 2, "panelSala1");
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "¡Compra realizada con éxito!");
-cambiarPantalla("panelInicio");
+        confirmarCompra();
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton11ActionPerformed
+         limpiarSeleccion(1);
          cambiarPantalla("panelInicio");
     }//GEN-LAST:event_jButton11ActionPerformed
 
     private void jButton12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton12ActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "¡Compra realizada con éxito!");
-        cambiarPantalla("panelInicio");
+        confirmarCompra();
     }//GEN-LAST:event_jButton12ActionPerformed
 
     private void jButton13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton13ActionPerformed
@@ -1309,28 +1475,52 @@ cambiarPantalla("panelInicio");
     }//GEN-LAST:event_jButton13ActionPerformed
 
     private void jButton14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton14ActionPerformed
-      cambiarPantalla("panelSala2");
+      mostrarSala(1, 0, "panelSala2");
     }//GEN-LAST:event_jButton14ActionPerformed
 
     private void jButton15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton15ActionPerformed
-        cambiarPantalla("panelSala2");
+        mostrarSala(1, 1, "panelSala2");
     }//GEN-LAST:event_jButton15ActionPerformed
 
     private void jButton16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton16ActionPerformed
-        cambiarPantalla("panelSala2");
+        mostrarSala(1, 2, "panelSala2");
     }//GEN-LAST:event_jButton16ActionPerformed
+
+    private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
+        mostrarSala(1, 3, "panelSala2");
+    }//GEN-LAST:event_jButton7ActionPerformed
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
+        mostrarSala(1, 4, "panelSala2");
+    }//GEN-LAST:event_jButton8ActionPerformed
+
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
+        mostrarSala(1, 5, "panelSala2");
+    }//GEN-LAST:event_jButton9ActionPerformed
+
+    private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
+        mostrarSala(1, 8, "panelSala2");
+    }//GEN-LAST:event_jButton10ActionPerformed
+
+    private void jButton17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton17ActionPerformed
+        mostrarSala(1, 7, "panelSala2");
+    }//GEN-LAST:event_jButton17ActionPerformed
+
+    private void jButton18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton18ActionPerformed
+        mostrarSala(1, 6, "panelSala2");
+    }//GEN-LAST:event_jButton18ActionPerformed
 
     private void btnPelicula2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPelicula2ActionPerformed
      cambiarPantalla("panelHorarios3");
     }//GEN-LAST:event_btnPelicula2ActionPerformed
 
     private void jButton25ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton25ActionPerformed
+         limpiarSeleccion(2);
          cambiarPantalla("panelInicio");
     }//GEN-LAST:event_jButton25ActionPerformed
 
     private void jButton26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton26ActionPerformed
-       javax.swing.JOptionPane.showMessageDialog(this, "¡Compra realizada con éxito!");
-       cambiarPantalla("panelInicio");
+       confirmarCompra();
     }//GEN-LAST:event_jButton26ActionPerformed
 
     private void jButton27ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton27ActionPerformed
@@ -1338,16 +1528,16 @@ cambiarPantalla("panelInicio");
     }//GEN-LAST:event_jButton27ActionPerformed
 
     private void jButton28ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton28ActionPerformed
-        cambiarPantalla("panelSala3");
+        mostrarSala(2, 0, "panelSala3");
         
     }//GEN-LAST:event_jButton28ActionPerformed
 
     private void jButton29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton29ActionPerformed
-        cambiarPantalla("panelSala3");
+        mostrarSala(2, 1, "panelSala3");
     }//GEN-LAST:event_jButton29ActionPerformed
 
     private void jButton30ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton30ActionPerformed
-        cambiarPantalla("panelSala3");
+        mostrarSala(2, 2, "panelSala3");
     }//GEN-LAST:event_jButton30ActionPerformed
 
     private void btnPelicula3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPelicula3ActionPerformed
