@@ -414,7 +414,7 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI Emoji" size="18" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Secreto en la Monta&#xf1;a"/>
+                    <Property name="text" type="java.lang.String" value="Secreto en las monta&#xf1;as"/>
                   </Properties>
                 </Component>
                 <Container class="javax.swing.JScrollPane" name="jScrollPane1">
@@ -1401,7 +1401,7 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI Emoji" size="18" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Secreto en la Monta&#xf1;a"/>
+                    <Property name="text" type="java.lang.String" value="El capitan America"/>
                   </Properties>
                 </Component>
                 <Container class="javax.swing.JScrollPane" name="jScrollPane5">
@@ -1999,7 +1999,7 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI Emoji" size="18" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Secreto en la Monta&#xf1;a"/>
+                    <Property name="text" type="java.lang.String" value="Chilaquil"/>
                   </Properties>
                 </Component>
                 <Container class="javax.swing.JScrollPane" name="jScrollPane9">

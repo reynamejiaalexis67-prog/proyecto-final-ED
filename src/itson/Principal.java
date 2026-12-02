@@ -542,7 +542,7 @@ public class Principal extends javax.swing.JFrame {
         jLabel8.setText("jLabel8");
 
         jLabel9.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel9.setText("Secreto en la Montaña");
+        jLabel9.setText(jLabel5.getText());
 
         jTextArea1.setColumns(20);
         jTextArea1.setRows(5);
@@ -1022,7 +1022,7 @@ public class Principal extends javax.swing.JFrame {
         jLabel24.setText("jLabel8");
 
         jLabel25.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel25.setText("Secreto en la Montaña");
+        jLabel25.setText(jLabel6.getText().trim());
 
         jTextArea3.setColumns(20);
         jTextArea3.setRows(5);
@@ -1342,7 +1342,7 @@ public class Principal extends javax.swing.JFrame {
         jLabel38.setIcon(new javax.swing.ImageIcon(getClass().getResource("/itson/1000372013.jpg"))); // NOI18N
 
         jLabel39.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel39.setText("Secreto en la Montaña");
+        jLabel39.setText(jLabel7.getText());
 
         jTextArea6.setColumns(20);
         jTextArea6.setRows(5);
