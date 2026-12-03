@@ -31,6 +31,7 @@ public class Principal extends javax.swing.JFrame {
     public Principal() {
    
     initComponents();
+    this.setResizable(false);
     jPanel2.setLayout(new java.awt.CardLayout());
     jPanel2.add(panelInicio, "panelInicio");
     jPanel2.add(panelHorarios1, "panelHorarios1");
@@ -39,6 +40,7 @@ public class Principal extends javax.swing.JFrame {
     jPanel2.add(panelSala2, "panelSala2");
     jPanel2.add(panelHorarios6, "panelHorarios6");
     jPanel2.add(panelSala3, "panelSala3");
+    jPanel2.add(panelHistorial, "panelHistorial");
     this.setLocationRelativeTo(null);
     inicializarDisponibilidad();
     configurarAsientos(0, panelAsientos1, txtAsientos1, lblTotal1);
@@ -213,6 +215,41 @@ public class Principal extends javax.swing.JFrame {
     card.show(jPanel2, nombrePanel);
     
 }
+    private void mostrarHistorial() {
+    if (pilaCompras.isEmpty()) {
+        txtHistorial.setText("Aún no se han realizado compras.");
+    } else {
+        StringBuilder sb = new StringBuilder();
+        int numeroCompra = pilaCompras.size();
+        for (String ticket : pilaCompras) {
+            sb.append("=== COMPRA #").append(numeroCompra--).append(" ===\n");
+            sb.append(ticket).append("\n\n");
+        }
+        txtHistorial.setText(sb.toString());
+        txtHistorial.setCaretPosition(0);
+    }
+    cambiarPantalla("panelHistorial");
+}
+    private void finalizarSistema() {
+    int opcion = javax.swing.JOptionPane.showConfirmDialog(
+            this,
+            "¿Seguro que deseas finalizar y cerrar la taquilla?",
+            "Finalizar sistema",
+            javax.swing.JOptionPane.YES_NO_OPTION,
+            javax.swing.JOptionPane.QUESTION_MESSAGE
+    );
+
+    if (opcion == javax.swing.JOptionPane.YES_OPTION) {
+        int totalVentas = pilaCompras.size();
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Corte de caja listo.\nTotal de compras registradas: " + totalVentas + "\n¡Hasta luego!",
+                "Cierre de Cine ITSON",
+                javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+        System.exit(0);
+    }
+}
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -223,6 +260,11 @@ public class Principal extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        panelHistorial = new javax.swing.JPanel();
+        jButton19 = new javax.swing.JButton();
+        jLabel16 = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        txtHistorial = new javax.swing.JTextArea();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         panelInicio = new javax.swing.JPanel();
@@ -240,6 +282,8 @@ public class Principal extends javax.swing.JFrame {
         btnPelicula1 = new javax.swing.JButton();
         btnPelicula2 = new javax.swing.JButton();
         btnPelicula3 = new javax.swing.JButton();
+        jButton20 = new javax.swing.JButton();
+        jButton21 = new javax.swing.JButton();
         panelHorarios1 = new javax.swing.JPanel();
         jButton1 = new javax.swing.JButton();
         jLabel8 = new javax.swing.JLabel();
@@ -376,11 +420,54 @@ public class Principal extends javax.swing.JFrame {
         jButton29 = new javax.swing.JButton();
         jButton30 = new javax.swing.JButton();
 
+        panelHistorial.setBackground(new java.awt.Color(204, 0, 51));
+
+        jButton19.setText("<- Regresar ");
+        jButton19.addActionListener(this::jButton19ActionPerformed);
+
+        jLabel16.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 1, 24)); // NOI18N
+        jLabel16.setText("HISTORIAL DE COMPRAS");
+
+        txtHistorial.setColumns(20);
+        txtHistorial.setRows(5);
+        jScrollPane3.setViewportView(txtHistorial);
+
+        javax.swing.GroupLayout panelHistorialLayout = new javax.swing.GroupLayout(panelHistorial);
+        panelHistorial.setLayout(panelHistorialLayout);
+        panelHistorialLayout.setHorizontalGroup(
+            panelHistorialLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelHistorialLayout.createSequentialGroup()
+                .addGroup(panelHistorialLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelHistorialLayout.createSequentialGroup()
+                        .addGap(31, 31, 31)
+                        .addComponent(jButton19)
+                        .addGap(132, 132, 132)
+                        .addComponent(jLabel16, javax.swing.GroupLayout.PREFERRED_SIZE, 247, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelHistorialLayout.createSequentialGroup()
+                        .addGap(128, 128, 128)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 559, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(438, Short.MAX_VALUE))
+        );
+        panelHistorialLayout.setVerticalGroup(
+            panelHistorialLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelHistorialLayout.createSequentialGroup()
+                .addGap(25, 25, 25)
+                .addGroup(panelHistorialLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton19)
+                    .addComponent(jLabel16))
+                .addGap(40, 40, 40)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(100, Short.MAX_VALUE))
+        );
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jPanel1.setLayout(new java.awt.CardLayout());
 
         jPanel2.setLayout(new java.awt.CardLayout());
+
+        panelInicio.setBackground(new java.awt.Color(204, 0, 51));
+        panelInicio.setForeground(new java.awt.Color(204, 153, 0));
 
         jPanel3.setLayout(new java.awt.GridLayout(1, 0));
 
@@ -496,33 +583,52 @@ public class Principal extends javax.swing.JFrame {
         btnPelicula3.setText("Entradas");
         btnPelicula3.addActionListener(this::btnPelicula3ActionPerformed);
 
+        jButton20.setText("Ver Historial ");
+        jButton20.addActionListener(this::jButton20ActionPerformed);
+
+        jButton21.setText("Finalizar ");
+        jButton21.addActionListener(this::jButton21ActionPerformed);
+
         javax.swing.GroupLayout panelInicioLayout = new javax.swing.GroupLayout(panelInicio);
         panelInicio.setLayout(panelInicioLayout);
         panelInicioLayout.setHorizontalGroup(
             panelInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelInicioLayout.createSequentialGroup()
-                .addContainerGap(78, Short.MAX_VALUE)
+                .addContainerGap(114, Short.MAX_VALUE)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, 701, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(310, 310, 310))
+            .addGroup(panelInicioLayout.createSequentialGroup()
+                .addGap(112, 112, 112)
+                .addComponent(btnPelicula1)
+                .addGap(174, 174, 174)
+                .addComponent(btnPelicula2)
+                .addGap(148, 148, 148)
+                .addComponent(btnPelicula3)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(panelInicioLayout.createSequentialGroup()
                 .addGroup(panelInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelInicioLayout.createSequentialGroup()
                         .addGap(268, 268, 268)
                         .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 257, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(panelInicioLayout.createSequentialGroup()
-                        .addGap(112, 112, 112)
-                        .addComponent(btnPelicula1)
-                        .addGap(174, 174, 174)
-                        .addComponent(btnPelicula2)
-                        .addGap(148, 148, 148)
-                        .addComponent(btnPelicula3)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(41, 41, 41)
+                        .addComponent(jButton20)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton21)
+                .addGap(216, 216, 216))
         );
         panelInicioLayout.setVerticalGroup(
             panelInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelInicioLayout.createSequentialGroup()
-                .addGap(29, 29, 29)
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(panelInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelInicioLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jButton20)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelInicioLayout.createSequentialGroup()
+                        .addGap(16, 16, 16)
+                        .addComponent(jButton21)))
                 .addGap(18, 18, 18)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
@@ -530,10 +636,12 @@ public class Principal extends javax.swing.JFrame {
                     .addComponent(btnPelicula1)
                     .addComponent(btnPelicula2)
                     .addComponent(btnPelicula3))
-                .addContainerGap(104, Short.MAX_VALUE))
+                .addContainerGap(98, Short.MAX_VALUE))
         );
 
         jPanel2.add(panelInicio, "card2");
+
+        panelHorarios1.setBackground(new java.awt.Color(204, 0, 51));
 
         jButton1.setText("<- Regresar ");
         jButton1.addActionListener(this::jButton1ActionPerformed);
@@ -542,13 +650,14 @@ public class Principal extends javax.swing.JFrame {
         jLabel8.setText("jLabel8");
 
         jLabel9.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel9.setText(jLabel5.getText());
+        jLabel9.setText("Secreto en las montañas");
 
         jTextArea1.setColumns(20);
         jTextArea1.setRows(5);
         jTextArea1.setText("Durante el aislamiento del trabajo, desarrollan un vínculo emocional y físico que se convierte en una relación \níntima y secreta, oculta frente a sus familias y a la sociedad de la época.");
         jScrollPane1.setViewportView(jTextArea1);
 
+        jLabel10.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel10.setText("Selecciona el Horario");
 
         jButton2.setText("15:00");
@@ -611,10 +720,12 @@ public class Principal extends javax.swing.JFrame {
                             .addComponent(jButton2)
                             .addComponent(jButton3)
                             .addComponent(jButton6))))
-                .addContainerGap(30, Short.MAX_VALUE))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
 
         jPanel2.add(panelHorarios1, "card3");
+
+        panelSala1.setBackground(new java.awt.Color(51, 51, 51));
 
         jButton4.setText("<- Regresar ");
         jButton4.addActionListener(this::jButton4ActionPerformed);
@@ -641,7 +752,7 @@ public class Principal extends javax.swing.JFrame {
 
         jToggleButton4.setBackground(new java.awt.Color(255, 51, 51));
         jToggleButton4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jToggleButton4.setText("♿");
+        jToggleButton4.setText("A4");
         panelAsientos1.add(jToggleButton4);
 
         jToggleButton5.setBackground(new java.awt.Color(255, 51, 51));
@@ -814,6 +925,8 @@ public class Principal extends javax.swing.JFrame {
 
         jPanel2.add(panelSala1, "card4");
 
+        panelSala2.setBackground(new java.awt.Color(51, 51, 51));
+
         jButton11.setText("<- Regresar ");
         jButton11.addActionListener(this::jButton11ActionPerformed);
 
@@ -839,7 +952,7 @@ public class Principal extends javax.swing.JFrame {
 
         jToggleButton24.setBackground(new java.awt.Color(255, 51, 51));
         jToggleButton24.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jToggleButton24.setText("♿");
+        jToggleButton24.setText("A4");
         panelAsientos2.add(jToggleButton24);
 
         jToggleButton25.setBackground(new java.awt.Color(255, 51, 51));
@@ -1015,6 +1128,8 @@ public class Principal extends javax.swing.JFrame {
 
         jPanel2.add(panelSala2, "card4");
 
+        panelHorarios3.setBackground(new java.awt.Color(204, 0, 51));
+
         jButton13.setText("<- Regresar ");
         jButton13.addActionListener(this::jButton13ActionPerformed);
 
@@ -1022,7 +1137,7 @@ public class Principal extends javax.swing.JFrame {
         jLabel24.setText("jLabel8");
 
         jLabel25.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel25.setText(jLabel6.getText().trim());
+        jLabel25.setText("El capitan America");
 
         jTextArea3.setColumns(20);
         jTextArea3.setRows(5);
@@ -1041,22 +1156,22 @@ public class Principal extends javax.swing.JFrame {
         jButton16.addActionListener(this::jButton16ActionPerformed);
 
         jButton7.setText("19:45");
+        jButton7.addActionListener(this::jButton7ActionPerformed);
 
         jButton8.setText("20:00");
+        jButton8.addActionListener(this::jButton8ActionPerformed);
 
         jButton9.setText("20:30");
+        jButton9.addActionListener(this::jButton9ActionPerformed);
 
         jButton10.setText("22:00");
+        jButton10.addActionListener(this::jButton10ActionPerformed);
 
         jButton17.setText("21:30");
         jButton17.addActionListener(this::jButton17ActionPerformed);
 
         jButton18.setText("21:00");
         jButton18.addActionListener(this::jButton18ActionPerformed);
-        jButton7.addActionListener(this::jButton7ActionPerformed);
-        jButton8.addActionListener(this::jButton8ActionPerformed);
-        jButton9.addActionListener(this::jButton9ActionPerformed);
-        jButton10.addActionListener(this::jButton10ActionPerformed);
 
         javax.swing.GroupLayout panelHorarios3Layout = new javax.swing.GroupLayout(panelHorarios3);
         panelHorarios3.setLayout(panelHorarios3Layout);
@@ -1135,6 +1250,8 @@ public class Principal extends javax.swing.JFrame {
         );
 
         jPanel2.add(panelHorarios3, "card3");
+
+        panelSala3.setBackground(new java.awt.Color(51, 51, 51));
 
         jButton25.setText("<- Regresar ");
         jButton25.addActionListener(this::jButton25ActionPerformed);
@@ -1336,13 +1453,15 @@ public class Principal extends javax.swing.JFrame {
 
         jPanel2.add(panelSala3, "card4");
 
+        panelHorarios6.setBackground(new java.awt.Color(204, 0, 51));
+
         jButton27.setText("<- Regresar ");
         jButton27.addActionListener(this::jButton27ActionPerformed);
 
         jLabel38.setIcon(new javax.swing.ImageIcon(getClass().getResource("/itson/1000372013.jpg"))); // NOI18N
 
         jLabel39.setFont(new java.awt.Font("Segoe UI Emoji", 1, 18)); // NOI18N
-        jLabel39.setText(jLabel7.getText());
+        jLabel39.setText("Chilaquil");
 
         jTextArea6.setColumns(20);
         jTextArea6.setRows(5);
@@ -1548,6 +1667,18 @@ public class Principal extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
 
+    private void jButton19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton19ActionPerformed
+        cambiarPantalla("panelInicio");
+    }//GEN-LAST:event_jButton19ActionPerformed
+
+    private void jButton20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton20ActionPerformed
+       mostrarHistorial();
+    }//GEN-LAST:event_jButton20ActionPerformed
+
+    private void jButton21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton21ActionPerformed
+        finalizarSistema();
+    }//GEN-LAST:event_jButton21ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -1587,7 +1718,10 @@ public class Principal extends javax.swing.JFrame {
     private javax.swing.JButton jButton16;
     private javax.swing.JButton jButton17;
     private javax.swing.JButton jButton18;
+    private javax.swing.JButton jButton19;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton20;
+    private javax.swing.JButton jButton21;
     private javax.swing.JButton jButton25;
     private javax.swing.JButton jButton26;
     private javax.swing.JButton jButton27;
@@ -1608,6 +1742,7 @@ public class Principal extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
@@ -1640,6 +1775,7 @@ public class Principal extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JScrollPane jScrollPane8;
@@ -1716,6 +1852,7 @@ public class Principal extends javax.swing.JFrame {
     private javax.swing.JPanel panelAsientos1;
     private javax.swing.JPanel panelAsientos2;
     private javax.swing.JPanel panelAsientos3;
+    private javax.swing.JPanel panelHistorial;
     private javax.swing.JPanel panelHorarios1;
     private javax.swing.JPanel panelHorarios3;
     private javax.swing.JPanel panelHorarios6;
@@ -1726,5 +1863,6 @@ public class Principal extends javax.swing.JFrame {
     private javax.swing.JTextArea txtAsientos1;
     private javax.swing.JTextArea txtAsientos2;
     private javax.swing.JTextArea txtAsientos3;
+    private javax.swing.JTextArea txtHistorial;
     // End of variables declaration//GEN-END:variables
 }
